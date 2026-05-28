@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Web AI Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+
+<!-- ── Grain overlay ──────────────────────────────────────────────────── -->
+<div class="grain"></div>
+
+<!-- ── Sidebar ───────────────────────────────────────────────────────── -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <span class="logo-mark">◈</span>
+    <span class="logo-text">WebAI</span>
+  </div>
+
+  <nav class="sidebar-nav">
+    <button class="nav-btn active" onclick="newChat()">
+      <span class="nav-icon">＋</span> Nouvelle discussion
+    </button>
+  </nav>
+
+  <div class="sidebar-options">
+    <label class="toggle-label">
+      <span>Recherche web</span>
+      <div class="toggle-wrap">
+        <input type="checkbox" id="webSearchToggle" checked/>
+        <span class="toggle-slider"></span>
+      </div>
+    </label>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="status-dot" id="statusDot"></div>
+    <span id="statusText">Prêt</span>
+  </div>
+</aside>
+
+<!-- ── Main ───────────────────────────────────────────────────────────── -->
+<main class="main">
+
+  <!-- Header -->
+  <header class="chat-header">
+    <h1 class="chat-title">Assistant IA <span class="accent">+ Web</span></h1>
+    <p class="chat-subtitle">Alimenté par Claude & recherche DuckDuckGo en temps réel</p>
+  </header>
+
+  <!-- Messages -->
+  <div class="messages-container" id="messagesContainer">
+    <div class="welcome-screen" id="welcomeScreen">
+      <div class="welcome-icon">◈</div>
+      <h2>Bonjour, que souhaitez-vous savoir ?</h2>
+      <p>Je recherche sur le web et synthétise les informations pour vous.</p>
+      <div class="suggestions">
+        <button class="suggestion-chip" onclick="sendSuggestion(this)">Actualités IA aujourd'hui</button>
+        <button class="suggestion-chip" onclick="sendSuggestion(this)">Prix du Bitcoin en ce moment</button>
+        <button class="suggestion-chip" onclick="sendSuggestion(this)">Météo à Casablanca</button>
+        <button class="suggestion-chip" onclick="sendSuggestion(this)">Dernières nouvelles tech</button>
+      </div>
+    </div>
+    <div id="messagesList"></div>
+  </div>
+
+  <!-- Sources panel -->
+  <div class="sources-panel" id="sourcesPanel" style="display:none">
+    <div class="sources-header">
+      <span class="sources-title">📎 Sources utilisées</span>
+      <button class="sources-close" onclick="closeSources()">✕</button>
+    </div>
+    <div class="sources-list" id="sourcesList"></div>
+  </div>
+
+  <!-- Input area -->
+  <div class="input-area">
+    <div class="input-wrap">
+      <textarea
+        id="userInput"
+        placeholder="Posez votre question… (Entrée pour envoyer)"
+        rows="1"
+        onkeydown="handleKey(event)"
+        oninput="autoResize(this)"
+      ></textarea>
+      <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+    </div>
+    <p class="input-hint">⚡ Recherche web activée · Réponses sourcées en temps réel</p>
+  </div>
+
+</main>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
