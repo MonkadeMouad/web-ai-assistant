@@ -1,99 +1,37 @@
-# 🤖 Web AI Assistant — Python + FastAPI + Claude
+# Web AI Assistant · FastAPI, Ollama et DuckDuckGo
 
-Assistant IA avec recherche web en temps réel, propulsé par **Claude (Anthropic)** et **DuckDuckGo**.
+Ce prototype enrichit les réponses d’un modèle local avec des résultats de recherche web. Ollama exécute le modèle sur la machine. La recherche et la lecture des pages contactent des services externes.
 
-## 📁 Structure du projet
+## Démarrage local
 
-```
-web-ai-assistant/
-├── app/
-│   ├── __init__.py          # Package Python
-│   ├── main.py              # Application FastAPI (routes, SSE streaming)
-│   ├── claude_client.py     # Client Anthropic Claude (streaming)
-│   └── search.py            # Module recherche web (DuckDuckGo + scraping)
-├── static/
-│   ├── css/style.css        # Interface utilisateur (dark terminal aesthetic)
-│   └── js/app.js            # Frontend JS (SSE, markdown, état UI)
-├── templates/
-│   └── index.html           # Template Jinja2 (interface principale)
-├── .env.example             # Variables d'environnement à copier
-├── requirements.txt         # Dépendances Python
-├── run.py                   # Point d'entrée Uvicorn
-└── README.md                # Ce fichier
+Installer Python et [Ollama](https://ollama.com/), puis démarrer le service Ollama et télécharger le modèle.
+
+```sh
+ollama pull llama3.2
+python -m venv .venv
 ```
 
-## 🚀 Installation & Démarrage
+Activer l’environnement avec `source .venv/bin/activate` sous Linux ou macOS, ou `.\.venv\Scripts\Activate.ps1` dans PowerShell.
 
-### 1. Cloner / télécharger le projet
-```bash
-cd web-ai-assistant
+```sh
+python -m pip install -r requirements.txt
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-### 2. Créer un environnement virtuel
-```bash
-python -m venv venv
-source venv/bin/activate        # Linux/Mac
-# ou : venv\Scripts\activate   # Windows
-```
+Ouvrir http://127.0.0.1:8000. Le client Ollama utilise `OLLAMA_URL` (par défaut `http://localhost:11434`) et `OLLAMA_MODEL` (par défaut `llama3.2`). Le client est dans `app/claude_client.py`, qui conserve son nom historique.
 
-### 3. Installer les dépendances
-```bash
-pip install -r requirements.txt
-```
+## Architecture
 
-### 4. Configurer les variables d'environnement
-```bash
-cp .env.example .env
-# Éditez .env et ajoutez votre clé ANTHROPIC_API_KEY
-```
+1. FastAPI reçoit le message.
+2. DuckDuckGo renvoie des résultats que le serveur enrichit à partir des pages trouvées.
+3. Le serveur fournit ce contexte au modèle Ollama.
+4. La réponse est diffusée au navigateur via Server-Sent Events.
 
-### 5. Lancer le serveur
-```bash
-python run.py
-# ou directement : uvicorn app.main:app --reload
-```
+| Méthode | Route | Usage |
+| --- | --- | --- |
+| GET | `/` | Interface du chat |
+| GET | `/health` | État du serveur et modèle configuré |
+| POST | `/chat` | Conversation en streaming |
+| POST | `/search` | Recherche seule |
 
-### 6. Ouvrir dans le navigateur
-```
-http://localhost:8000
-```
-
-## ⚙️ Variables d'environnement (.env)
-
-| Variable            | Défaut                         | Description                    |
-|---------------------|--------------------------------|--------------------------------|
-| `ANTHROPIC_API_KEY` | *(obligatoire)*                | Clé API Anthropic              |
-| `CLAUDE_MODEL`      | `claude-sonnet-4-20250514`    | Modèle Claude à utiliser       |
-| `MAX_SEARCH_RESULTS`| `5`                            | Nb de résultats web            |
-| `MAX_TOKENS`        | `2048`                         | Tokens max en réponse          |
-| `PORT`              | `8000`                         | Port du serveur                |
-| `DEBUG`             | `true`                         | Rechargement automatique       |
-
-## 🔌 API Endpoints
-
-| Méthode | Route      | Description                              |
-|---------|------------|------------------------------------------|
-| `GET`   | `/`        | Interface utilisateur HTML               |
-| `GET`   | `/health`  | Statut du serveur + config              |
-| `POST`  | `/chat`    | Conversation (streaming SSE)            |
-| `POST`  | `/search`  | Recherche web seule (debug)             |
-
-## 🏗️ Architecture & Pipeline
-
-```
-Utilisateur → FastAPI /chat
-    │
-    ├─ 1. Recherche DuckDuckGo (query → résultats)
-    ├─ 2. Enrichissement (fetch + scraping des pages)
-    ├─ 3. Formatage du contexte pour Claude
-    └─ 4. Streaming Claude → SSE → Navigateur
-```
-
-## 📦 Dépendances principales
-
-- **FastAPI** — Framework web async
-- **Anthropic** — SDK officiel Claude
-- **DuckDuckGo Search** — Recherche sans clé API
-- **BeautifulSoup4** — Scraping HTML
-- **httpx** — Client HTTP async
-- **Uvicorn** — Serveur ASGI
+La fraîcheur des informations dépend des résultats accessibles à la recherche. Vérifier les sources citées avant de réutiliser une réponse.
